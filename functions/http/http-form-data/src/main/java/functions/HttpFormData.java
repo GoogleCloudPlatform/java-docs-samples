@@ -24,6 +24,7 @@ import com.google.cloud.functions.HttpResponse;
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
@@ -42,25 +43,49 @@ public class HttpFormData implements HttpFunction {
     }
 
     // This code will process each file uploaded.
-    String tempDirectory = System.getProperty("java.io.tmpdir");
+    Path tempDirectory =
+        Paths.get(System.getProperty("java.io.tmpdir")).toAbsolutePath().normalize();
     for (HttpRequest.HttpPart httpPart : request.getParts().values()) {
       String filename = httpPart.getFileName().orElse(null);
       if (filename == null) {
         continue;
       }
 
-      logger.info("Processed file: " + filename);
+      // Strip any client-supplied path components to prevent path traversal.
+      Path filePath;
+      String sanitizedFilename;
+      try {
+        Path baseName = Paths.get(filename).getFileName();
+        if (baseName == null) {
+          response.setStatusCode(HttpURLConnection.HTTP_BAD_REQUEST);
+          return;
+        }
+        sanitizedFilename = baseName.toString();
+        filePath = tempDirectory.resolve(sanitizedFilename).normalize();
+      } catch (InvalidPathException e) {
+        response.setStatusCode(HttpURLConnection.HTTP_BAD_REQUEST);
+        return;
+      }
+
+      if (!filePath.startsWith(tempDirectory) || filePath.equals(tempDirectory)) {
+        response.setStatusCode(HttpURLConnection.HTTP_BAD_REQUEST);
+        return;
+      }
+
+      logger.info("Processed file: " + sanitizedFilename);
 
       // Note: GCF's temp directory is an in-memory file system
       // Thus, any files in it must fit in the instance's memory.
-      Path filePath = Paths.get(tempDirectory, filename).toAbsolutePath();
 
       // Note: files saved to a GCF instance itself may not persist across executions.
       // Persistent files should be stored elsewhere, e.g. a Cloud Storage bucket.
-      Files.copy(httpPart.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+      try {
+        Files.copy(httpPart.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
 
-      // TODO(developer): process saved files here
-      Files.delete(filePath);
+        // TODO(developer): process saved files here
+      } finally {
+        Files.deleteIfExists(filePath);
+      }
     }
 
     // This code will process other form fields.
