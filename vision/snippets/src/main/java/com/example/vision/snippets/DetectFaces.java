@@ -69,7 +69,7 @@ public class DetectFaces {
           System.out.format(
               "headwear: %s%nunder exposed: %s%nblurred: %s%nposition: %s",
               annotation.getHeadwearLikelihood(),
-              annotation.getUnderExposedLikelihood()),
+              annotation.getUnderExposedLikelihood(),
               annotation.getBlurredLikelihood(),
               annotation.getBoundingPoly());
         }
