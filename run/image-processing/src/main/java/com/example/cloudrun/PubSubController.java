@@ -28,6 +28,8 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 // PubsubController consumes a Pub/Sub message.
+// Deploy this Cloud Run service with --no-allow-unauthenticated so Cloud Run IAM
+// authenticates Pub/Sub push requests before they reach this controller.
 @RestController
 public class PubSubController {
   @RequestMapping(value = "/", method = RequestMethod.POST)

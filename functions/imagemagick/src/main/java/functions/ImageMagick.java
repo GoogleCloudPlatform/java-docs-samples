@@ -39,8 +39,9 @@ import functions.eventpojos.GcsEvent;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -100,41 +101,62 @@ public class ImageMagick implements BackgroundFunction<GcsEvent> {
   // [END functions_imagemagick_analyze]
 
   // [START functions_imagemagick_blur]
+  private static final Set<String> ALLOWED_EXTENSIONS =
+      Set.of(".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp", ".tif", ".tiff");
+
+  private static String getSafeExtension(String fileName) {
+    if (fileName != null) {
+      int lastDot = fileName.lastIndexOf('.');
+      if (lastDot >= 0 && lastDot < fileName.length() - 1) {
+        String ext = fileName.substring(lastDot).toLowerCase(Locale.ROOT);
+        if (ALLOWED_EXTENSIONS.contains(ext)) {
+          return ext;
+        }
+      }
+    }
+    return ".png";
+  }
+
   // Blurs the file described by blobInfo using ImageMagick,
   // and uploads it to the blurred bucket.
   private static void blur(BlobInfo blobInfo) throws IOException {
     String bucketName = blobInfo.getBucket();
     String fileName = blobInfo.getName();
+    String extension = getSafeExtension(fileName);
 
-    // Download image
+    // Download image to a safely generated temporary file to prevent path traversal
+    // and ImageMagick argument injection from untrusted object names.
     Blob blob = storage.get(BlobId.of(bucketName, fileName));
-    Path download = Paths.get("/tmp/", fileName);
-    blob.downloadTo(download);
-
-    // Construct the command.
-    Path upload = Paths.get("/tmp/", "blurred-" + fileName);
-    List<String> args = List.of("convert", download.toString(), "-blur", "0x8", upload.toString());
+    Path download = Files.createTempFile("download-", extension);
+    Path upload = Files.createTempFile("blurred-", extension);
     try {
-      ProcessBuilder pb = new ProcessBuilder(args);
-      Process process = pb.start();
-      process.waitFor();
-    } catch (Exception e) {
-      logger.info(String.format("Error: %s", e.getMessage()));
+      blob.downloadTo(download);
+
+      // Construct the command.
+      List<String> args =
+          List.of("convert", download.toString(), "-blur", "0x8", upload.toString());
+      try {
+        ProcessBuilder pb = new ProcessBuilder(args);
+        Process process = pb.start();
+        process.waitFor();
+      } catch (Exception e) {
+        logger.info(String.format("Error: %s", e.getMessage()));
+      }
+
+      // Upload image to blurred bucket.
+      BlobId blurredBlobId = BlobId.of(BLURRED_BUCKET_NAME, fileName);
+      BlobInfo blurredBlobInfo =
+          BlobInfo.newBuilder(blurredBlobId).setContentType(blob.getContentType()).build();
+
+      byte[] blurredFile = Files.readAllBytes(upload);
+      storage.create(blurredBlobInfo, blurredFile);
+      logger.info(
+          String.format("Blurred image uploaded to: gs://%s/%s", BLURRED_BUCKET_NAME, fileName));
+    } finally {
+      // Remove images from fileSystem
+      Files.deleteIfExists(download);
+      Files.deleteIfExists(upload);
     }
-
-    // Upload image to blurred bucket.
-    BlobId blurredBlobId = BlobId.of(BLURRED_BUCKET_NAME, fileName);
-    BlobInfo blurredBlobInfo =
-        BlobInfo.newBuilder(blurredBlobId).setContentType(blob.getContentType()).build();
-
-    byte[] blurredFile = Files.readAllBytes(upload);
-    storage.create(blurredBlobInfo, blurredFile);
-    logger.info(
-        String.format("Blurred image uploaded to: gs://%s/%s", BLURRED_BUCKET_NAME, fileName));
-
-    // Remove images from fileSystem
-    Files.delete(download);
-    Files.delete(upload);
   }
   // [END functions_imagemagick_blur]
   // [START functions_imagemagick_setup]
