@@ -99,7 +99,7 @@ public class DetectFaces {
           TimestampedObject firstTimestampedObject = track.getTimestampedObjects(0);
 
           for (DetectedAttribute attribute : firstTimestampedObject.getAttributesList()) {
-            // Attributes include glasses, headwear, smiling, direction of gaze
+            // Attributes include glasses, headwear, direction of gaze
             System.out.printf(
                 "\tAttribute %s: %s %s\n",
                 attribute.getName(), attribute.getValue(), attribute.getConfidence());
