@@ -127,8 +127,8 @@ public class HttpFormDataTest {
     Path canaryDir = Files.createTempDirectory("http-form-data-canary");
     Path canary = Files.writeString(canaryDir.resolve("canary.txt"), "original");
     try {
-      Path tmpDir = Paths.get(System.getProperty("java.io.tmpdir")).toAbsolutePath().normalize();
-      String traversalFilename = tmpDir.relativize(canary.toAbsolutePath().normalize()).toString();
+      Path tmpDir = Paths.get(System.getProperty("java.io.tmpdir")).toRealPath();
+      String traversalFilename = tmpDir.relativize(canary.toRealPath()).toString();
 
       MockHttpPart mockHttpPart = new MockHttpPart();
       mockHttpPart.setFileName(traversalFilename);
@@ -171,6 +171,23 @@ public class HttpFormDataTest {
 
     MockHttpPart mockHttpPart = new MockHttpPart();
     mockHttpPart.setFileName("../../escape-test.txt");
+    mockHttpPart.setInputStream(
+        new ByteArrayInputStream("attacker".getBytes(StandardCharsets.UTF_8)));
+
+    when(request.getParts()).thenReturn(Map.of("mock", mockHttpPart));
+
+    new HttpFormData().service(request, response);
+
+    assertThat(logHandler.getStoredLogRecords().get(0).getMessage())
+        .isEqualTo("Processed file: escape-test.txt");
+  }
+
+  @Test
+  public void functionsHttpFormData_shouldStripWindowsBackslashTraversal() throws IOException {
+    when(request.getMethod()).thenReturn("POST");
+
+    MockHttpPart mockHttpPart = new MockHttpPart();
+    mockHttpPart.setFileName("..\\..\\escape-test.txt");
     mockHttpPart.setInputStream(
         new ByteArrayInputStream("attacker".getBytes(StandardCharsets.UTF_8)));
 

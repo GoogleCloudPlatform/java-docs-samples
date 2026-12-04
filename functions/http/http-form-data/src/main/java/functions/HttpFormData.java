@@ -55,7 +55,7 @@ public class HttpFormData implements HttpFunction {
       Path filePath;
       String sanitizedFilename;
       try {
-        Path baseName = Paths.get(filename).getFileName();
+        Path baseName = Paths.get(filename.replace('\\', '/')).getFileName();
         if (baseName == null) {
           response.setStatusCode(HttpURLConnection.HTTP_BAD_REQUEST);
           return;
