@@ -32,6 +32,9 @@ import java.io.InputStream;
 import java.io.StringWriter;
 import java.net.HttpURLConnection;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -115,5 +118,84 @@ public class HttpFormDataTest {
 
     assertThat(logHandler.getStoredLogRecords().get(0).getMessage()).isEqualTo(
         "Processed field: foo (value: bar)");
+  }
+
+  @Test
+  public void functionsHttpFormData_shouldPreventPathTraversal() throws IOException {
+    when(request.getMethod()).thenReturn("POST");
+
+    Path canaryDir = Files.createTempDirectory("http-form-data-canary");
+    Path canary = Files.writeString(canaryDir.resolve("canary.txt"), "original");
+    try {
+      Path tmpDir = Paths.get(System.getProperty("java.io.tmpdir")).toRealPath();
+      String traversalFilename = tmpDir.relativize(canary.toRealPath()).toString();
+
+      MockHttpPart mockHttpPart = new MockHttpPart();
+      mockHttpPart.setFileName(traversalFilename);
+      mockHttpPart.setInputStream(
+          new ByteArrayInputStream("attacker".getBytes(StandardCharsets.UTF_8)));
+
+      when(request.getParts()).thenReturn(Map.of("mock", mockHttpPart));
+
+      new HttpFormData().service(request, response);
+
+      assertThat(Files.exists(canary)).isTrue();
+      assertThat(Files.readString(canary)).isEqualTo("original");
+      assertThat(logHandler.getStoredLogRecords().get(0).getMessage())
+          .isEqualTo("Processed file: canary.txt");
+    } finally {
+      Files.deleteIfExists(canary);
+      Files.deleteIfExists(canaryDir);
+    }
+  }
+
+  @Test
+  public void functionsHttpFormData_shouldRejectDotDotFilename() throws IOException {
+    when(request.getMethod()).thenReturn("POST");
+
+    MockHttpPart mockHttpPart = new MockHttpPart();
+    mockHttpPart.setFileName("..");
+    mockHttpPart.setInputStream(
+        new ByteArrayInputStream("attacker".getBytes(StandardCharsets.UTF_8)));
+
+    when(request.getParts()).thenReturn(Map.of("mock", mockHttpPart));
+
+    new HttpFormData().service(request, response);
+
+    verify(response, times(1)).setStatusCode(HttpURLConnection.HTTP_BAD_REQUEST);
+  }
+
+  @Test
+  public void functionsHttpFormData_shouldStripParentTraversalPrefix() throws IOException {
+    when(request.getMethod()).thenReturn("POST");
+
+    MockHttpPart mockHttpPart = new MockHttpPart();
+    mockHttpPart.setFileName("../../escape-test.txt");
+    mockHttpPart.setInputStream(
+        new ByteArrayInputStream("attacker".getBytes(StandardCharsets.UTF_8)));
+
+    when(request.getParts()).thenReturn(Map.of("mock", mockHttpPart));
+
+    new HttpFormData().service(request, response);
+
+    assertThat(logHandler.getStoredLogRecords().get(0).getMessage())
+        .isEqualTo("Processed file: escape-test.txt");
+  }
+
+  @Test
+  public void functionsHttpFormData_shouldStripWindowsBackslashTraversal() throws IOException {
+    when(request.getMethod()).thenReturn("POST");
+
+    MockHttpPart mockHttpPart = new MockHttpPart();
+    mockHttpPart.setFileName("..\\..\\escape-test.txt");
+    mockHttpPart.setInputStream(
+        new ByteArrayInputStream("attacker".getBytes(StandardCharsets.UTF_8)));
+
+    when(request.getParts()).thenReturn(Map.of("mock", mockHttpPart));
+
+    new HttpFormData().service(request, response);
+
+    assertThat(logHandler.getStoredLogRecords().get(0).getMessage())
+        .isEqualTo("Processed file: escape-test.txt");
   }
 }
