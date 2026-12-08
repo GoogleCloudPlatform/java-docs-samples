@@ -10,8 +10,10 @@ For more details on how to work with this sample read the [Google Cloud Run Java
 
 ## Security
 
-Deploy this Cloud Run service with `--no-allow-unauthenticated` and configure a
-[Pub/Sub push subscription with IAM authentication](https://cloud.google.com/run/docs/tutorials/image-processing#ship_the_code)
+Deploy this Cloud Run service with
+[`--no-allow-unauthenticated`](https://cloud.google.com/run/docs/tutorials/image-processing#ship_the_code)
+and configure a
+[Pub/Sub push subscription with IAM authentication](https://cloud.google.com/run/docs/triggering/pubsub-push)
 so unauthenticated callers cannot invoke the push endpoint.
 
 ## Dependencies

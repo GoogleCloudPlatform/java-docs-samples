@@ -145,9 +145,14 @@ public class ImageMagick implements CloudEventsFunction {
       try {
         ProcessBuilder pb = new ProcessBuilder(args);
         Process process = pb.start();
-        process.waitFor();
+        int exitCode = process.waitFor();
+        if (exitCode != 0) {
+          logger.severe(String.format("ImageMagick failed with exit code %d", exitCode));
+          return;
+        }
       } catch (Exception e) {
         logger.info(String.format("Error: %s", e.getMessage()));
+        return;
       }
 
       // Upload image to blurred bucket.

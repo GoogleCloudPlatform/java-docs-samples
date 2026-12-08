@@ -127,9 +127,14 @@ public class ImageMagick {
       try {
         ProcessBuilder pb = new ProcessBuilder(args);
         Process process = pb.start();
-        process.waitFor();
+        int exitCode = process.waitFor();
+        if (exitCode != 0) {
+          System.out.println(String.format("ImageMagick failed with exit code %d", exitCode));
+          return;
+        }
       } catch (Exception e) {
         System.out.println(String.format("Error: %s", e.getMessage()));
+        return;
       }
 
       // Upload image to blurred bucket.
