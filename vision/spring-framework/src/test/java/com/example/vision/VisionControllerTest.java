@@ -164,11 +164,11 @@ public class VisionControllerTest {
 
   @Test
   public void requireAllowedImageUrl_rejectsUnicodeCaseFoldingLookalikes() {
-    // String.equalsIgnoreCase treats U+017F (long s) as 's', U+0131 (dotless i) as 'i' and
-    // U+212A (Kelvin sign) as 'k'; these must still be rejected.
-    assertRejected("https://ſtorage.googleapis.com/b/o");
-    assertRejected("https://storage.googleapıs.com/b/o");
-    assertRejected("https://storage.googKeapis.com/b/o");
+    // String.equalsIgnoreCase treats U+017F (long s) as 's' and U+0130/U+0131 as 'i';
+    // these must still be rejected.
+    assertRejected("https://\u017Ftorage.googleapis.com/b/o"); // U+017F long s
+    assertRejected("https://storage.googleap\u0131s.com/b/o"); // U+0131 dotless i
+    assertRejected("https://storage.googleap\u0130s.com/b/o"); // U+0130 dotted capital I
   }
 
   @Test
