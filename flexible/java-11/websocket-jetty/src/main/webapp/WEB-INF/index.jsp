@@ -15,6 +15,7 @@
   limitations under the License.
 -->
 <%@ page import="com.example.flexible.websocket.jettynative.ClientSocket" %>
+<%@ page import="com.google.common.html.HtmlEscapers" %>
 <html>
   <head>
     <meta http-equiv="refresh" content="10">
@@ -28,6 +29,6 @@
       <input id="send"  type="submit" value="Send" />
     </form>
     <h3> Last received messages </h3>
-    <%= ClientSocket.getReceivedMessages() %>
+    <%= HtmlEscapers.htmlEscaper().escape(ClientSocket.getReceivedMessages().toString()) %>
   </body>
 </html>
