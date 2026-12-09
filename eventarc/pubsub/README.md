@@ -56,4 +56,4 @@ gcloud pubsub topics publish $RUN_TOPIC --message "Runner"
 You may observe the Run service receiving an event in Cloud Logging.
 
 [run_img]: https://storage.googleapis.com/cloudrun/button.svg
-[run_link]: https://deploy.cloud.run/?git_repo=https://github.com/GoogleCloudPlatform/java-docs-samples&dir=run/events-pubsub
+[run_link]: https://deploy.cloud.run/?git_repo=https://github.com/GoogleCloudPlatform/java-docs-samples&dir=eventarc/pubsub
