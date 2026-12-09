@@ -16,8 +16,6 @@
 
 package bigqueryexport;
 
-// [START securitycenter_delete_bigquery_export]
-
 import com.google.cloud.securitycenter.v1.DeleteBigQueryExportRequest;
 import com.google.cloud.securitycenter.v1.SecurityCenterClient;
 import java.io.IOException;
@@ -57,4 +55,3 @@ public class DeleteBigQueryExport {
     }
   }
 }
-// [END securitycenter_delete_bigquery_export]
