@@ -15,6 +15,7 @@
  */
 
 // [START securitycenter_update_notification_config]
+// [START securitycenter_update_notification_config_v2]
 
 package vtwo.notifications;
 
@@ -86,3 +87,4 @@ public class UpdateNotification {
   }
 }
 // [END securitycenter_update_notification_config]
+// [END securitycenter_update_notification_config_v2]

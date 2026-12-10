@@ -15,6 +15,7 @@
  */
 
 // [START securitycenter_list_notification_configs]
+// [START securitycenter_list_notification_configs_v2]
 
 package vtwo.notifications;
 
@@ -67,3 +68,4 @@ public class ListNotification {
   }
 }
 // [END securitycenter_list_notification_configs]
+// [END securitycenter_list_notification_configs_v2]
