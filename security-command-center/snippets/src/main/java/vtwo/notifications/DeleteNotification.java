@@ -15,6 +15,7 @@
  */
 
 // [START securitycenter_delete_notification_config]
+// [START securitycenter_delete_notification_config_v2]
 
 package vtwo.notifications;
 
@@ -69,3 +70,4 @@ public class DeleteNotification {
   }
 }
 // [END securitycenter_delete_notification_config]
+// [END securitycenter_delete_notification_config_v2]

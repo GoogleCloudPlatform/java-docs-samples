@@ -15,6 +15,7 @@
  */
 
 // [START securitycenter_get_notification_config]
+// [START securitycenter_get_notification_config_v2]
 
 package vtwo.notifications;
 
@@ -63,3 +64,4 @@ public class GetNotification {
   }
 }
 // [END securitycenter_get_notification_config]
+// [END securitycenter_get_notification_config_v2]
