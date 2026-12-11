@@ -16,8 +16,6 @@
 
 package bigqueryexport;
 
-// [START securitycenter_update_bigquery_export]
-
 import com.google.cloud.securitycenter.v1.BigQueryExport;
 import com.google.cloud.securitycenter.v1.SecurityCenterClient;
 import com.google.cloud.securitycenter.v1.UpdateBigQueryExportRequest;
@@ -83,4 +81,3 @@ public class UpdateBigQueryExport {
     }
   }
 }
-// [END securitycenter_update_bigquery_export]
