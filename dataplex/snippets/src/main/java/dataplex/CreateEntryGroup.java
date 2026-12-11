@@ -16,7 +16,6 @@
 
 package dataplex;
 
-// [START dataplex_create_entry_group]
 import com.google.cloud.dataplex.v1.CatalogServiceClient;
 import com.google.cloud.dataplex.v1.EntryGroup;
 import com.google.cloud.dataplex.v1.LocationName;
@@ -47,4 +46,3 @@ public class CreateEntryGroup {
     }
   }
 }
-// [END dataplex_create_entry_group]

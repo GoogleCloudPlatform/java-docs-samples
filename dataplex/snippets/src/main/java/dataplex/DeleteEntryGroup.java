@@ -16,7 +16,6 @@
 
 package dataplex;
 
-// [START dataplex_delete_entry_group]
 import com.google.cloud.dataplex.v1.CatalogServiceClient;
 import com.google.cloud.dataplex.v1.EntryGroupName;
 
@@ -44,4 +43,3 @@ public class DeleteEntryGroup {
     }
   }
 }
-// [END dataplex_delete_entry_group]

@@ -16,7 +16,6 @@
 
 package dataplex;
 
-// [START dataplex_get_aspect_type]
 import com.google.cloud.dataplex.v1.AspectType;
 import com.google.cloud.dataplex.v1.AspectTypeName;
 import com.google.cloud.dataplex.v1.CatalogServiceClient;
@@ -46,4 +45,3 @@ public class GetAspectType {
     }
   }
 }
-// [END dataplex_get_aspect_type]

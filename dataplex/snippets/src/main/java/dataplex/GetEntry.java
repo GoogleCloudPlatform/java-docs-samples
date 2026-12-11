@@ -16,7 +16,6 @@
 
 package dataplex;
 
-// [START dataplex_get_entry]
 import com.google.cloud.dataplex.v1.CatalogServiceClient;
 import com.google.cloud.dataplex.v1.Entry;
 import com.google.cloud.dataplex.v1.EntryName;
@@ -69,4 +68,3 @@ public class GetEntry {
     }
   }
 }
-// [END dataplex_get_entry]
