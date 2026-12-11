@@ -66,10 +66,10 @@ public class DetectFacesGcs {
         // For full list of available annotations, see http://g.co/cloud/vision/docs
         for (FaceAnnotation annotation : res.getFaceAnnotationsList()) {
           System.out.format(
-              "anger: %s%njoy: %s%nsurprise: %s%nposition: %s",
-              annotation.getAngerLikelihood(),
-              annotation.getJoyLikelihood(),
-              annotation.getSurpriseLikelihood(),
+              "headwear: %s%nunder exposed: %s%nblurred: %s%nposition: %s",
+              annotation.getHeadwearLikelihood(),
+              annotation.getUnderExposedLikelihood(),
+              annotation.getBlurredLikelihood(),
               annotation.getBoundingPoly());
         }
       }
