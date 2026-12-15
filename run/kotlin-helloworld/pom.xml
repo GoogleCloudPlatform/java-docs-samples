@@ -37,6 +37,9 @@
     <!-- allow-version-pin: Java 21 LTS (minimum floor) matches repository CI until Java 25 presubmit is enabled -->
     <maven.compiler.source>21</maven.compiler.source>
     <maven.compiler.target>21</maven.compiler.target>
+    <!-- allow-version-pin: Spring Boot 4.2.0 manages Kotlin 2.4.21 -->
+    <kotlin.version>2.4.21</kotlin.version>
+    <spring-boot.version>4.2.0</spring-boot.version>
   </properties>
 
   <dependencyManagement>
@@ -45,14 +48,14 @@
       <dependency>
         <groupId>org.jetbrains.kotlin</groupId>
         <artifactId>kotlin-bom</artifactId>
-        <version>2.4.21</version>
+        <version>${kotlin.version}</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
       <dependency>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-dependencies</artifactId>
-        <version>4.2.0</version>
+        <version>${spring-boot.version}</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
@@ -103,7 +106,7 @@
         <groupId>org.jetbrains.kotlin</groupId>
         <artifactId>kotlin-maven-plugin</artifactId>
         <!-- allow-version-pin: Spring Boot 4.2.0 manages Kotlin 2.4.21 -->
-        <version>2.4.21</version>
+        <version>${kotlin.version}</version>
         <executions>
           <execution>
             <id>compile</id>
@@ -134,14 +137,14 @@
             <groupId>org.jetbrains.kotlin</groupId>
             <artifactId>kotlin-maven-allopen</artifactId>
             <!-- allow-version-pin: Spring Boot 4.2.0 manages Kotlin 2.4.21 -->
-            <version>2.4.21</version>
+            <version>${kotlin.version}</version>
           </dependency>
         </dependencies>
       </plugin>
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
-        <version>4.2.0</version>
+        <version>${spring-boot.version}</version>
         <executions>
           <execution>
             <goals>
