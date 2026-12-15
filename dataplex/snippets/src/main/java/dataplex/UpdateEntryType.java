@@ -16,7 +16,6 @@
 
 package dataplex;
 
-// [START dataplex_update_entry_type]
 import com.google.cloud.dataplex.v1.CatalogServiceClient;
 import com.google.cloud.dataplex.v1.EntryType;
 import com.google.cloud.dataplex.v1.EntryTypeName;
@@ -54,4 +53,3 @@ public class UpdateEntryType {
     }
   }
 }
-// [END dataplex_update_entry_type]

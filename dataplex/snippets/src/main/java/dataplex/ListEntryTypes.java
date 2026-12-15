@@ -16,7 +16,6 @@
 
 package dataplex;
 
-// [START dataplex_list_entry_types]
 import com.google.cloud.dataplex.v1.CatalogServiceClient;
 import com.google.cloud.dataplex.v1.EntryType;
 import com.google.cloud.dataplex.v1.LocationName;
@@ -50,4 +49,3 @@ public class ListEntryTypes {
     }
   }
 }
-// [END dataplex_list_entry_types]

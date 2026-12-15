@@ -16,7 +16,6 @@
 
 package dataplex;
 
-// [START dataplex_delete_entry_type]
 import com.google.cloud.dataplex.v1.CatalogServiceClient;
 import com.google.cloud.dataplex.v1.EntryTypeName;
 
@@ -44,4 +43,3 @@ public class DeleteEntryType {
     }
   }
 }
-// [END dataplex_delete_entry_type]
