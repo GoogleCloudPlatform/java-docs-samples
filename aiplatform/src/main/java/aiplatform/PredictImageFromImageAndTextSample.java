@@ -16,13 +16,12 @@
 
 package aiplatform;
 
-// [START aiplatform_sdk_text_image_embedding]
 // [START generativeaionvertexai_sdk_text_image_embedding]
 
-import com.google.cloud.aiplatform.v1beta1.EndpointName;
-import com.google.cloud.aiplatform.v1beta1.PredictResponse;
-import com.google.cloud.aiplatform.v1beta1.PredictionServiceClient;
-import com.google.cloud.aiplatform.v1beta1.PredictionServiceSettings;
+import com.google.cloud.aiplatform.v1.EndpointName;
+import com.google.cloud.aiplatform.v1.PredictResponse;
+import com.google.cloud.aiplatform.v1.PredictionServiceClient;
+import com.google.cloud.aiplatform.v1.PredictionServiceSettings;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.protobuf.InvalidProtocolBufferException;
@@ -115,5 +114,4 @@ public class PredictImageFromImageAndTextSample {
     return builder.build();
   }
 }
-// [END aiplatform_sdk_text_image_embedding]
 // [END generativeaionvertexai_sdk_text_image_embedding]
