@@ -1,0 +1,4 @@
+# Specify the Java LTS version for Google Cloud Buildpacks so it matches pom.xml.
+[[build.env]]
+name = "GOOGLE_RUNTIME_VERSION"
+value = "21"
