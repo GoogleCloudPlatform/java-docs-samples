@@ -91,7 +91,7 @@ public class DetectFacesGcs {
           TimestampedObject firstTimestampedObject = track.getTimestampedObjects(0);
 
           for (DetectedAttribute attribute : firstTimestampedObject.getAttributesList()) {
-            // Attributes include glasses, headwear, smiling, direction of gaze
+            // Attributes include glasses, headwear, frontal_gaze, eyes_visible, mouth_open
             System.out.printf(
                 "\tAttribute %s: %s %s\n",
                 attribute.getName(), attribute.getValue(), attribute.getConfidence());

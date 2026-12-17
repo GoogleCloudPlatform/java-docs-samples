@@ -58,8 +58,9 @@ public class DetectFacesGcsIT {
 
     // Assert
     String got = bout.toString();
-    assertThat(got).contains("anger:");
-    assertThat(got).contains("joy:");
-    assertThat(got).contains("surprise:");
+    assertThat(got).contains("headwear:");
+    assertThat(got).contains("under exposed:");
+    assertThat(got).contains("blurred:");
+    assertThat(got).contains("position:");
   }
 }
