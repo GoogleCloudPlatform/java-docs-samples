@@ -31,7 +31,7 @@ import org.junit.BeforeClass;
 import org.junit.Rule;
 import org.junit.Test;
 
-public class PredictImageFromTextSampleTest {
+public class PredictImageFromTextSampleIT {
 
   @Rule public final MultipleAttemptsRule multipleAttemptsRule = new MultipleAttemptsRule(3);
 

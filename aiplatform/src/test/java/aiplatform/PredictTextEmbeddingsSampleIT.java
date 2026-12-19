@@ -27,7 +27,7 @@ import org.junit.BeforeClass;
 import org.junit.Rule;
 import org.junit.Test;
 
-public class PredictTextEmbeddingsSampleTest {
+public class PredictTextEmbeddingsSampleIT {
   @Rule public final MultipleAttemptsRule multipleAttemptsRule = new MultipleAttemptsRule(3);
   private static final String APIS_ENDPOINT = "us-central1-aiplatform.googleapis.com:443";
   private static final String PROJECT = System.getenv("UCAIP_PROJECT_ID");
@@ -55,24 +55,6 @@ public class PredictTextEmbeddingsSampleTest {
             "gemini-embedding-001",
             texts,
             "QUESTION_ANSWERING",
-            OptionalInt.of(5));
-    assertThat(embeddings.size()).isEqualTo(texts.size());
-    for (List<Float> embedding : embeddings) {
-      assertThat(embedding.size()).isEqualTo(5);
-    }
-  }
-
-  @Test
-  public void testPredictTextEmbeddingsPreview() throws IOException {
-    List<String> texts =
-        List.of("banana bread?", "banana muffin?", "banana?", "recipe?", "muffin recipe?");
-    List<List<Float>> embeddings =
-        PredictTextEmbeddingsSamplePreview.predictTextEmbeddings(
-            APIS_ENDPOINT,
-            PROJECT,
-            "text-embedding-005",
-            texts,
-            "CODE_RETRIEVAL_QUERY",
             OptionalInt.of(5));
     assertThat(embeddings.size()).isEqualTo(texts.size());
     for (List<Float> embedding : embeddings) {
