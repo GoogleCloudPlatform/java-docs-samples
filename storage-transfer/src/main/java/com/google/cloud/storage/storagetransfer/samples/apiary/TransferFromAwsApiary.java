@@ -21,7 +21,6 @@ package com.google.cloud.storage.storagetransfer.samples.apiary;
 import com.google.api.client.googleapis.util.Utils;
 import com.google.api.services.storagetransfer.v1.Storagetransfer;
 import com.google.api.services.storagetransfer.v1.StoragetransferScopes;
-import com.google.api.services.storagetransfer.v1.model.AwsAccessKey;
 import com.google.api.services.storagetransfer.v1.model.AwsS3Data;
 import com.google.api.services.storagetransfer.v1.model.Date;
 import com.google.api.services.storagetransfer.v1.model.GcsData;
@@ -41,6 +40,7 @@ public class TransferFromAwsApiary {
       String projectId,
       String jobDescription,
       String awsSourceBucket,
+      String awsRoleArn,
       String gcsSinkBucket,
       long startDateTime)
       throws IOException {
@@ -54,6 +54,11 @@ public class TransferFromAwsApiary {
     // The name of the source AWS bucket to transfer data from
     // String awsSourceBucket = "yourAwsSourceBucket";
 
+    // The ARN of the AWS IAM role that Storage Transfer Service assumes to access your AWS
+    // resources. The role must trust your project's Storage Transfer Service service agent. See
+    // https://cloud.google.com/storage-transfer/docs/source-amazon-s3#federated_identity
+    // String awsRoleArn = "arn:aws:iam::123456789012:role/my-transfer-role";
+
     // The name of the GCS bucket to transfer data to
     // String gcsSinkBucket = "your-gcs-bucket";
 
@@ -62,22 +67,11 @@ public class TransferFromAwsApiary {
     // long startDateTime =
     //     new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse("2000-01-01 00:00:00").getTime();
 
-    // The ID used to access your AWS account. Should be accessed via environment variable.
-    String awsAccessKeyId = System.getenv("AWS_ACCESS_KEY_ID");
-
-    // The Secret Key used to access your AWS account. Should be accessed via environment variable.
-    String awsSecretAccessKey = System.getenv("AWS_SECRET_ACCESS_KEY");
-
     // Set up source and sink
     TransferSpec transferSpec =
         new TransferSpec()
             .setAwsS3DataSource(
-                new AwsS3Data()
-                    .setBucketName(awsSourceBucket)
-                    .setAwsAccessKey(
-                        new AwsAccessKey()
-                            .setAccessKeyId(awsAccessKeyId)
-                            .setSecretAccessKey(awsSecretAccessKey)))
+                new AwsS3Data().setBucketName(awsSourceBucket).setRoleArn(awsRoleArn))
             .setGcsDataSink(new GcsData().setBucketName(gcsSinkBucket));
 
     // Parse epoch timestamp into the model classes

@@ -19,11 +19,19 @@ package com.google.cloud.storage.storagetransfer.samples.test;
 import static com.google.common.truth.Truth.assertThat;
 
 import com.amazonaws.AmazonServiceException;
+import com.amazonaws.auth.AWSCredentialsProvider;
+import com.amazonaws.auth.AWSStaticCredentialsProvider;
+import com.amazonaws.auth.AnonymousAWSCredentials;
+import com.amazonaws.auth.BasicSessionCredentials;
 import com.amazonaws.regions.Regions;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.s3.model.ObjectListing;
 import com.amazonaws.services.s3.model.S3ObjectSummary;
+import com.amazonaws.services.securitytoken.AWSSecurityTokenService;
+import com.amazonaws.services.securitytoken.AWSSecurityTokenServiceClientBuilder;
+import com.amazonaws.services.securitytoken.model.AssumeRoleWithWebIdentityRequest;
+import com.amazonaws.services.securitytoken.model.Credentials;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.amazonaws.services.sqs.model.CreateQueueRequest;
@@ -39,6 +47,9 @@ import com.google.api.services.storagetransfer.v1.model.TimeOfDay;
 import com.google.api.services.storagetransfer.v1.model.TransferJob;
 import com.google.api.services.storagetransfer.v1.model.TransferOptions;
 import com.google.api.services.storagetransfer.v1.model.TransferSpec;
+import com.google.auth.oauth2.GoogleCredentials;
+import com.google.auth.oauth2.IdTokenCredentials;
+import com.google.auth.oauth2.IdTokenProvider;
 import com.google.cloud.Binding;
 import com.google.cloud.Policy;
 import com.google.cloud.pubsub.v1.SubscriptionAdminClient;
@@ -80,6 +91,7 @@ import com.google.storagetransfer.v1.proto.StorageTransferServiceClient;
 import com.google.storagetransfer.v1.proto.TransferProto;
 import com.google.storagetransfer.v1.proto.TransferProto.GetGoogleServiceAccountRequest;
 import com.google.storagetransfer.v1.proto.TransferTypes;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -106,7 +118,14 @@ public class ITStoragetransferSamplesTest {
   private static String AZURE_CONNECTION_STRING = System.getenv("AZURE_CONNECTION_STRING");
   private static String AZURE_STORAGE_ACCOUNT = System.getenv("AZURE_STORAGE_ACCOUNT");
   private static String AZURE_SAS_TOKEN = System.getenv("AZURE_SAS_TOKEN");
+  // The AWS role the test uses to create and delete its S3 buckets and SQS queues.
+  private static final String AWS_SETUP_ROLE_ARN = System.getenv("STS_AWS_SETUP_ROLE_ARN");
+  // The AWS role that Storage Transfer Service uses to read them.
+  private static final String AWS_TRANSFER_ROLE_ARN = System.getenv("STS_AWS_TRANSFER_ROLE_ARN");
+  // Must match the accounts.google.com:oaud condition in the setup role's trust policy.
+  private static final String AWS_TOKEN_AUDIENCE = "StorageTransfer";
   private static Storage storage;
+  private static AWSCredentialsProvider awsCredentials;
   private static AmazonS3 s3;
   private static BlobServiceClient blobServiceClient;
   private static BlobContainerClient blobContainerClient;
@@ -117,6 +136,11 @@ public class ITStoragetransferSamplesTest {
 
   @BeforeClass
   public static void beforeClass() throws Exception {
+    // Check the AWS setup first, so that a missing role doesn't leak buckets.
+    assertThat(AWS_SETUP_ROLE_ARN).isNotEmpty();
+    assertThat(AWS_TRANSFER_ROLE_ARN).isNotEmpty();
+    awsCredentials = getAwsCredentials();
+
     RemoteStorageHelper helper = RemoteStorageHelper.create();
     storage = helper.getOptions().getService();
 
@@ -149,7 +173,11 @@ public class ITStoragetransferSamplesTest {
     grantBucketsStsPermissions(serviceAccount, SOURCE_GCS_BUCKET);
     grantBucketsStsPermissions(serviceAccount, SINK_GCS_BUCKET);
 
-    s3 = AmazonS3ClientBuilder.standard().withRegion(Regions.US_WEST_1).build();
+    s3 =
+        AmazonS3ClientBuilder.standard()
+            .withRegion(Regions.US_WEST_1)
+            .withCredentials(awsCredentials)
+            .build();
 
     s3.createBucket(AMAZON_BUCKET);
 
@@ -159,6 +187,40 @@ public class ITStoragetransferSamplesTest {
             .sasToken(AZURE_SAS_TOKEN)
             .buildClient();
     blobContainerClient = blobServiceClient.createBlobContainer(AZURE_BUCKET);
+  }
+
+  // Exchanges a Google ID token for short-lived AWS credentials, so that the test needs no AWS
+  // access keys.
+  private static AWSCredentialsProvider getAwsCredentials() throws IOException {
+    IdTokenCredentials idTokenCredentials =
+        IdTokenCredentials.newBuilder()
+            .setIdTokenProvider((IdTokenProvider) GoogleCredentials.getApplicationDefault())
+            .setTargetAudience(AWS_TOKEN_AUDIENCE)
+            .build();
+    String idToken = idTokenCredentials.refreshAccessToken().getTokenValue();
+
+    AWSSecurityTokenService awsSts =
+        AWSSecurityTokenServiceClientBuilder.standard()
+            .withRegion(Regions.US_WEST_1)
+            .withCredentials(new AWSStaticCredentialsProvider(new AnonymousAWSCredentials()))
+            .build();
+    try {
+      Credentials credentials =
+          awsSts
+              .assumeRoleWithWebIdentity(
+                  new AssumeRoleWithWebIdentityRequest()
+                      .withRoleArn(AWS_SETUP_ROLE_ARN)
+                      .withRoleSessionName("java-docs-samples")
+                      .withWebIdentityToken(idToken))
+              .getCredentials();
+      return new AWSStaticCredentialsProvider(
+          new BasicSessionCredentials(
+              credentials.getAccessKeyId(),
+              credentials.getSecretAccessKey(),
+              credentials.getSessionToken()));
+    } finally {
+      awsSts.shutdown();
+    }
   }
 
   private static void grantBucketsStsPermissions(String serviceAccount, String bucket)
@@ -337,6 +399,7 @@ public class ITStoragetransferSamplesTest {
         PROJECT_ID,
         "Sample transfer job from S3 to GCS.",
         AMAZON_BUCKET,
+        AWS_TRANSFER_ROLE_ARN,
         SINK_GCS_BUCKET,
         new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse("2000-01-01 00:00:00").getTime());
 
@@ -352,6 +415,7 @@ public class ITStoragetransferSamplesTest {
         PROJECT_ID,
         "Sample transfer job from S3 to GCS.",
         AMAZON_BUCKET,
+        AWS_TRANSFER_ROLE_ARN,
         SINK_GCS_BUCKET,
         new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse("2000-01-01 00:00:00").getTime());
 
@@ -539,7 +603,11 @@ public class ITStoragetransferSamplesTest {
 
   @Test
   public void testCreateEventDrivenAwsTransfer() throws Exception {
-    AmazonSQS sqs = AmazonSQSClientBuilder.standard().withRegion(Regions.US_WEST_1).build();
+    AmazonSQS sqs =
+        AmazonSQSClientBuilder.standard()
+            .withRegion(Regions.US_WEST_1)
+            .withCredentials(awsCredentials)
+            .build();
     CreateQueueRequest createQueueRequest =
         new CreateQueueRequest("sqs-sts-queue" + UUID.randomUUID())
             .addAttributesEntry("DelaySeconds", "60")
@@ -550,7 +618,7 @@ public class ITStoragetransferSamplesTest {
 
     try {
       CreateEventDrivenAwsTransfer.createEventDrivenAwsTransfer(
-          PROJECT_ID, AMAZON_BUCKET, SOURCE_GCS_BUCKET, queueArn);
+          PROJECT_ID, AMAZON_BUCKET, AWS_TRANSFER_ROLE_ARN, SOURCE_GCS_BUCKET, queueArn);
       String sampleOutput = stdOutCaptureRule.getCapturedOutputAsUtf8String();
       assertThat(sampleOutput).contains("transferJobs/");
       deleteTransferJob(sampleOutput);
