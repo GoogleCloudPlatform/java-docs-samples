@@ -192,9 +192,14 @@ public class ITStoragetransferSamplesTest {
   // Exchanges a Google ID token for short-lived AWS credentials, so that the test needs no AWS
   // access keys.
   private static AWSCredentialsProvider getAwsCredentials() throws IOException {
+    GoogleCredentials googleCredentials = GoogleCredentials.getApplicationDefault();
+    if (!(googleCredentials instanceof IdTokenProvider)) {
+      throw new IllegalStateException(
+          "Application Default Credentials can't create ID tokens. Use a service account.");
+    }
     IdTokenCredentials idTokenCredentials =
         IdTokenCredentials.newBuilder()
-            .setIdTokenProvider((IdTokenProvider) GoogleCredentials.getApplicationDefault())
+            .setIdTokenProvider((IdTokenProvider) googleCredentials)
             .setTargetAudience(AWS_TOKEN_AUDIENCE)
             .build();
     String idToken = idTokenCredentials.refreshAccessToken().getTokenValue();
