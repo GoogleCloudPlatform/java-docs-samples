@@ -20,7 +20,6 @@ package com.google.cloud.storage.storagetransfer.samples;
 
 import com.google.storagetransfer.v1.proto.StorageTransferServiceClient;
 import com.google.storagetransfer.v1.proto.TransferProto.CreateTransferJobRequest;
-import com.google.storagetransfer.v1.proto.TransferTypes.AwsAccessKey;
 import com.google.storagetransfer.v1.proto.TransferTypes.AwsS3Data;
 import com.google.storagetransfer.v1.proto.TransferTypes.GcsData;
 import com.google.storagetransfer.v1.proto.TransferTypes.Schedule;
@@ -39,6 +38,7 @@ public class TransferFromAws {
       String projectId,
       String jobDescription,
       String awsSourceBucket,
+      String awsRoleArn,
       String gcsSinkBucket,
       long startDateTime)
       throws IOException {
@@ -52,6 +52,11 @@ public class TransferFromAws {
     // The name of the source AWS bucket to transfer data from
     // String awsSourceBucket = "yourAwsSourceBucket";
 
+    // The ARN of the AWS IAM role that Storage Transfer Service assumes to access your AWS
+    // resources. The role must trust your project's Storage Transfer Service service agent. See
+    // https://cloud.google.com/storage-transfer/docs/source-amazon-s3#federated_identity
+    // String awsRoleArn = "arn:aws:iam::123456789012:role/my-transfer-role";
+
     // The name of the GCS bucket to transfer data to
     // String gcsSinkBucket = "your-gcs-bucket";
 
@@ -60,22 +65,13 @@ public class TransferFromAws {
     // long startDateTime =
     //     new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse("2000-01-01 00:00:00").getTime();
 
-    // The ID used to access your AWS account. Should be accessed via environment variable.
-    String awsAccessKeyId = System.getenv("AWS_ACCESS_KEY_ID");
-
-    // The Secret Key used to access your AWS account. Should be accessed via environment variable.
-    String awsSecretAccessKey = System.getenv("AWS_SECRET_ACCESS_KEY");
-
     // Set up source and sink
     TransferSpec transferSpec =
         TransferSpec.newBuilder()
             .setAwsS3DataSource(
                 AwsS3Data.newBuilder()
                     .setBucketName(awsSourceBucket)
-                    .setAwsAccessKey(
-                        AwsAccessKey.newBuilder()
-                            .setAccessKeyId(awsAccessKeyId)
-                            .setSecretAccessKey(awsSecretAccessKey)))
+                    .setRoleArn(awsRoleArn))
             .setGcsDataSink(GcsData.newBuilder().setBucketName(gcsSinkBucket))
             .build();
 
