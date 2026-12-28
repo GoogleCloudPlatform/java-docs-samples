@@ -28,6 +28,6 @@
       <input id="send"  type="submit" value="Send" />
     </form>
     <h3> Last received messages </h3>
-    <%= ClientSocket.getReceivedMessages() %>
+    <%= ClientSocket.escapeHtml(ClientSocket.getReceivedMessages()) %>
   </body>
 </html>

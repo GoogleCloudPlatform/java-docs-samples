@@ -18,6 +18,8 @@ package com.example.flexible.websocket.jettynative;
 
 import static org.junit.Assert.assertEquals;
 
+import java.util.Arrays;
+import java.util.Collections;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -34,5 +36,19 @@ public class ClientSocketTest {
     assertEquals(ClientSocket.getReceivedMessages().size(), 0);
     socket.onMessage("test");
     assertEquals(ClientSocket.getReceivedMessages().size(), 1);
+  }
+
+  @Test
+  public void testEscapeHtml() {
+    assertEquals("plain text", ClientSocket.escapeHtml("plain text"));
+    assertEquals(
+        "&lt;img src=x onerror=&quot;alert(&#39;1&#39;)&quot;&gt;&amp;",
+        ClientSocket.escapeHtml("<img src=x onerror=\"alert('1')\">&"));
+    assertEquals(
+        "[alpha, &lt;b&gt;beta&lt;/b&gt;]",
+        ClientSocket.escapeHtml(Arrays.asList("alpha", "<b>beta</b>")));
+    assertEquals("[]", ClientSocket.escapeHtml(Collections.emptyList()));
+    assertEquals("null", ClientSocket.escapeHtml(null));
+    assertEquals("&amp;lt;", ClientSocket.escapeHtml("&lt;"));
   }
 }
