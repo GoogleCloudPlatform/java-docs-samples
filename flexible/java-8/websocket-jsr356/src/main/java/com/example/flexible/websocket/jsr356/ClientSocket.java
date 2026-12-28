@@ -103,6 +103,16 @@ public class ClientSocket {
     return Collections.unmodifiableCollection(messages);
   }
 
+  /** Escapes HTML special characters for safely rendering messages in JSP. */
+  public static String escapeHtml(Object value) {
+    return String.valueOf(value)
+        .replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace("\"", "&quot;")
+        .replace("'", "&#39;");
+  }
+
   @OnError
   public void logErrors(Throwable t) {
     logger.severe(t.getMessage());
