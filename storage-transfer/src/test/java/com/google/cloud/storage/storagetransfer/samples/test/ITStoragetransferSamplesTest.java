@@ -308,9 +308,15 @@ public class ITStoragetransferSamplesTest {
       RemoteStorageHelper.forceDelete(storage, SINK_GCS_BUCKET, 1, TimeUnit.MINUTES);
       RemoteStorageHelper.forceDelete(storage, SOURCE_GCS_BUCKET, 1, TimeUnit.MINUTES);
     }
-    blobContainerClient.delete();
-    cleanAmazonBucket();
-    sts.shutdownNow();
+    if (blobContainerClient != null) {
+      blobContainerClient.delete();
+    }
+    if (s3 != null) {
+      cleanAmazonBucket();
+    }
+    if (sts != null) {
+      sts.shutdownNow();
+    }
   }
 
   @Test
@@ -613,22 +619,31 @@ public class ITStoragetransferSamplesTest {
             .withRegion(Regions.US_WEST_1)
             .withCredentials(awsCredentials)
             .build();
-    CreateQueueRequest createQueueRequest =
-        new CreateQueueRequest("sqs-sts-queue" + UUID.randomUUID())
-            .addAttributesEntry("DelaySeconds", "60")
-            .addAttributesEntry("MessageRetentionPeriod", "86400");
-    String queueUrl = sqs.createQueue(createQueueRequest).getQueueUrl();
-    String queueArn = sqs.getQueueAttributes(
-            queueUrl, ImmutableList.of("QueueArn")).getAttributes().get("QueueArn");
-
+    String queueUrl = null;
     try {
+      CreateQueueRequest createQueueRequest =
+          new CreateQueueRequest("sqs-sts-queue" + UUID.randomUUID())
+              .addAttributesEntry("DelaySeconds", "60")
+              .addAttributesEntry("MessageRetentionPeriod", "86400");
+      queueUrl = sqs.createQueue(createQueueRequest).getQueueUrl();
+      String queueArn =
+          sqs.getQueueAttributes(queueUrl, ImmutableList.of("QueueArn"))
+              .getAttributes()
+              .get("QueueArn");
+
       CreateEventDrivenAwsTransfer.createEventDrivenAwsTransfer(
           PROJECT_ID, AMAZON_BUCKET, AWS_TRANSFER_ROLE_ARN, SOURCE_GCS_BUCKET, queueArn);
       String sampleOutput = stdOutCaptureRule.getCapturedOutputAsUtf8String();
       assertThat(sampleOutput).contains("transferJobs/");
       deleteTransferJob(sampleOutput);
     } finally {
-      sqs.deleteQueue(queueUrl);
+      try {
+        if (queueUrl != null) {
+          sqs.deleteQueue(queueUrl);
+        }
+      } finally {
+        sqs.shutdown();
+      }
     }
   }
 }
